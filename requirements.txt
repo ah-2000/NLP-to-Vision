@@ -1,0 +1,36 @@
+2# Core
+# torch 2.2.x is the last release with macOS x86_64 wheels, and it was
+# compiled against NumPy 1.x — pin accordingly.
+numpy>=1.26,<2
+opencv-python>=4.9,<4.11 # 4.11+ requires numpy 2.x
+pillow>=10.0
+pyyaml>=6.0
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+loguru>=0.7
+
+# Vision-Language models
+torch>=2.2,<2.4          # 2.2.x is the last macOS x86_64 wheel
+torchvision>=0.17,<0.19
+transformers>=4.40,<4.46 # 4.46+ requires torch >= 2.4
+open-clip-torch>=2.24,<3 # 3.x pulls a newer transformers
+
+# Detection
+ultralytics>=8.2          # YOLOv11
+
+# Open-vocabulary / segmentation (stubs use these when enabled)
+# groundingdino-py        # uncomment when wiring up Grounding DINO
+# segment-anything-2      # uncomment when wiring up SAM 2
+
+# Vector stores
+chromadb>=0.5
+pymilvus>=2.4
+
+# Dashboard
+streamlit>=1.34
+streamlit-player>=0.1.5
+
+# Utilities
+ffmpeg-python>=0.2
+tqdm>=4.66

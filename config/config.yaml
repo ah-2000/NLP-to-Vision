@@ -1,0 +1,64 @@
+# Main runtime config. Override secrets via .env.
+
+cameras:
+  # Each entry becomes one ingestion worker. `source` accepts:
+  #   - RTSP URL:  rtsp://user:pass@ip:554/stream
+  #   - File path: ./samples/test.mp4
+  #   - Webcam:    0  (or any int index)
+  #   - HTTP/MJPEG: http://ip/video.mjpg
+  - id: cam_living_room
+    source: "rtsp://adminfn:Abmlhr123%40%21%23@192.168.18.204:554/stream1"
+    enabled: true
+  - id: cam_webcam
+    source: 0
+    enabled: false
+  - id: cam_file
+    source: ./samples/test.mp4
+    enabled: false
+
+ingestion:
+  target_fps: 2              # sampling rate after motion gating
+  motion_method: mog2        # mog2 | none
+  motion_min_area: 500       # ignore tiny noise blobs
+  yolo:
+    enabled: true
+    weights: yolo11n.pt
+    conf: 0.35
+    classes: [0, 1, 2, 3, 5, 7]  # COCO: person, bike, car, motorbike, bus, truck
+  clip_buffer_seconds: 5     # rolling buffer length around each indexed frame
+
+embeddings:
+  clip:
+    model: ViT-B-32
+    pretrained: openai
+    device: auto             # auto | cuda | cpu | mps
+  grounding_dino:
+    enabled: false
+    weights: groundingdino_swint_ogc.pth
+  sam2:
+    enabled: false
+    weights: sam2_hiera_small.pt
+
+storage:
+  backend: chroma            # chroma | milvus
+  collection: surveillance_v1
+  dim: 512                   # match CLIP output (512 for ViT-B-32, 768 for ViT-L-14)
+  chroma:
+    persist_dir: ./chroma_db
+  milvus:
+    host: localhost
+    port: 19530
+    index_type: IVF_FLAT
+    metric_type: COSINE
+
+search:
+  top_k: 10
+  score_threshold: 0.22
+
+dashboard:
+  title: NLP-to-Vision Search
+  port: 8501
+
+logging:
+  level: INFO
+  file: ./data/app.log
